@@ -14,7 +14,7 @@ The full raw data analysis lives in a separate project repository.
 *Home page — key metrics at a glance*
 
 ![Autobahn Price Premium](assets/screenshot_autobahn.png)
-*One of the analytical pages — swap in whichever view best shows off the charts*
+*Autobahn price premium over time, with 95% confidence interval*
 
 ## Features
 
@@ -30,7 +30,8 @@ The full raw data analysis lives in a separate project repository.
 
 - Python
 - Dash (Plotly)
-- Pandas
+- Pandas & NumPy
+- scikit-learn & statsmodels (statistical modeling behind the pass-through test and confidence intervals)
 
 ## Installation & Local Setup
 
