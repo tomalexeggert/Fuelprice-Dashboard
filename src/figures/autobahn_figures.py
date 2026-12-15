@@ -145,9 +145,9 @@ def plot_yearly_autobahn_premium_line(
     )
 
     fill_color_map = {
-        "diesel": "rgba(0,176,246,0.2)",
-        "e5": "rgba(0,100,80,0.2)",
-        "e10": "rgba(231,107,243,0.2)",
+        "diesel": "rgba(70,130,180,0.2)",
+        "e5": "rgba(255,140,0,0.2)",
+        "e10": "rgba(46,139,87,0.2)",
     }
     line_color_map = {
         "diesel": "rgba(255,255,255,0)",
@@ -155,9 +155,9 @@ def plot_yearly_autobahn_premium_line(
         "e10": "rgba(255,255,255,0)",
     }
     color_map = {
-        "diesel": "rgb(0,176,246)",
-        "e5": "rgb(0,100,80)",
-        "e10": "rgb(231,107,243)",
+        "diesel": "steelblue",
+        "e5": "darkorange",
+        "e10": "seagreen",
     }
 
     df_sub = yearly_df.sort_values("year")
@@ -227,89 +227,104 @@ def plot_autobahn_premium_barchart(statistic: StatType = "mean") -> go.Figure:
     summary_path = AUTOBAHN_DIR / "rq3_panel_summary.csv"
     yearly_df = pd.read_csv(summary_path)
 
-    yearly_df = yearly_df[yearly_df["statistic"] == statistic].copy()
+    # Filter and preprocessing
+    yearly_df = yearly_df[
+        yearly_df["statistic"] == statistic
+    ].copy()
+
     yearly_df["year"] = pd.to_datetime(
-        yearly_df["year"].astype(int).astype(str),
-        format="%Y",
+        yearly_df["year"].astype(int).astype(str), format="%Y"
     )
 
-    color_map = {
-        "diesel": "rgb(0,176,246)",
-        "e5": "rgb(0,100,80)",
-        "e10": "rgb(231,107,243)",
-    }
-
-    y_diesel = yearly_df[yearly_df["fuel_type"] == "diesel"]
-    y_e5 = yearly_df[yearly_df["fuel_type"] == "e5"]
-    y_e10 = yearly_df[yearly_df["fuel_type"] == "e10"]
+    # Convert €/L to ct/L
+    yearly_df["autobahn_coef"] *= 100
 
     fig = go.Figure()
-    fig.add_trace(
-        go.Bar(
-            x=yearly_df["year"].dt.year,
-            y=y_diesel["autobahn_coef"],
-            name="diesel",
-            marker_color=color_map["diesel"],
-            hovertemplate=(
-                "Year: %{x}<br>"
-                "Fuel: diesel<br>"
-                "Autobahn premium: %{y:.3f} EUR/liter<br>"
-                "<extra></extra>"
-            ),
+
+    # Same colour mapping as in the brand analysis
+    color_map = {
+        "diesel": "steelblue",
+        "e5": "darkorange",
+        "e10": "seagreen",
+    }
+
+    fuel_labels = {
+        "diesel": "Diesel",
+        "e5": "E5",
+        "e10": "E10",
+    }
+
+    # Create separate bars for each fuel type
+    for fuel, color in color_map.items():
+
+        fuel_df = yearly_df[yearly_df["fuel_type"] == fuel]
+
+        fig.add_trace(
+            go.Bar(
+                x=fuel_df["year"].dt.year,
+                y=fuel_df["autobahn_coef"],
+                name=fuel_labels[fuel],
+                marker_color=color,
+                hovertemplate=(
+                    "Year: %{x}<br>"
+                    f"Fuel: {fuel_labels[fuel]}<br>"
+                    "Autobahn premium: %{y:.2f} ct/L<br>"
+                    "<extra></extra>"
+                ),
+            )
         )
-    )
-    fig.add_trace(
-        go.Bar(
-            x=yearly_df["year"].dt.year,
-            y=y_e5["autobahn_coef"],
-            name="e5",
-            marker_color=color_map["e5"],
-            hovertemplate=(
-                "Year: %{x}<br>"
-                "Fuel: e5<br>"
-                "Autobahn premium: %{y:.3f} EUR/liter<br>"
-                "<extra></extra>"
-            ),
-        )
-    )
-    fig.add_trace(
-        go.Bar(
-            x=yearly_df["year"].dt.year,
-            y=y_e10["autobahn_coef"],
-            name="e10",
-            marker_color=color_map["e10"],
-            hovertemplate=(
-                "Year: %{x}<br>"
-                "Fuel: e10<br>"
-                "Autobahn premium: %{y:.3f} EUR/liter<br>"
-                "<extra></extra>"
-            ),
-        )
-    )
 
     fig.update_layout(
-        title=dict(text="Development of the autobahn premium from 2014-2026"),
-        xaxis_tickfont_size=14,
-        yaxis=dict(
-            title=dict(text="Autobahn premium (EUR/liter)", font=dict(size=16)),
-        ),
-        legend=dict(
-            x=0,
-            y=1.0,
-            bgcolor="rgba(255, 255, 255, 0)",
-            bordercolor="rgba(255, 255, 255, 0)",
-        ),
+        xaxis_title="Year",
+        yaxis_title="Autobahn premium (ct/L)",
         template="plotly_white",
         barmode="group",
         bargap=0.15,
         bargroupgap=0.1,
+        width=900,
+        height=500,
+        margin=dict(l=80, r=20, t=20, b=70),
+        font=dict(
+            family="Times New Roman",
+            size=18,
+            color="black",
+        ),
+        legend=dict(
+            x=0.01,
+            y=0.99,
+            xanchor="left",
+            yanchor="top",
+            font=dict(size=22),
+            bgcolor="rgba(255, 255, 255, 0)",
+            bordercolor="rgba(255, 255, 255, 0)",
+        ),
     )
+
+    fig.update_xaxes(
+        title_font=dict(size=24),
+        tickfont=dict(size=18),
+        dtick=1,
+        tickangle=0,
+    )
+
+    fig.update_yaxes(
+        title_font=dict(size=24),
+        tickfont=dict(size=20),
+        tickformat=".0f",
+        dtick=5,
+        rangemode="tozero",
+    )
+
     return fig
 
 
 def plot_wilcoxon_results_loolipop() -> go.Figure:
     """Plot yearly median volatility differences as a lollipop chart."""
     wilcoxon_df = load_wilcoxon_results()
+    
+    # Convert €/L to ct/L
+    wilcoxon_df["median_difference"] *= 100
+    
     wilcoxon_df["year"] = pd.to_datetime(
         wilcoxon_df["year"].astype(int).astype(str),
         format="%Y",
@@ -317,17 +332,20 @@ def plot_wilcoxon_results_loolipop() -> go.Figure:
 
     x_stems = []
     y_stems = []
+
     for _, row in wilcoxon_df.iterrows():
         x_stems.extend([row["year"], row["year"], None])
         y_stems.extend([0, row["median_difference"], None])
 
     fig = go.Figure()
+
+    # Lollipop stems
     fig.add_trace(
         go.Scatter(
             x=x_stems,
             y=y_stems,
             mode="lines",
-            line=dict(width=2),
+            line=dict(width=3, color="#636EFA"),
             showlegend=False,
             hoverinfo="skip",
         )
@@ -336,29 +354,55 @@ def plot_wilcoxon_results_loolipop() -> go.Figure:
     custom_data = list(
         zip(wilcoxon_df["year"].dt.year, wilcoxon_df["median_difference"])
     )
+
+    # Lollipop heads
     fig.add_trace(
         go.Scatter(
             x=wilcoxon_df["year"],
             y=wilcoxon_df["median_difference"],
             mode="markers",
-            marker=dict(size=12),
+            marker=dict(size=14, color="#EF553B"),
             name="Median volatility difference",
             customdata=custom_data,
             hovertemplate=(
                 "Year: %{customdata[0]}<br>"
-                "Median volatility difference: %{customdata[1]:.4f} EUR/liter<br>"
+                "Median volatility difference: %{customdata[1]:.2f} "
+                "ct/L<br>"
                 "<extra></extra>"
             ),
         )
     )
 
     fig.update_layout(
-        title="Autobahn vs non-autobahn stations median volatility difference",
         xaxis_title="Year",
-        yaxis_title="Median difference (EUR/liter)",
+        showlegend=False,
+        yaxis_title="Median MAD difference (ct/L)",
         template="plotly_white",
+        width=900,
+        height=500,
+        margin=dict(l=80, r=20, t=20, b=70),
+        font=dict(
+            family="Times New Roman",
+            size=18,
+            color="black",
+        ),
     )
-    fig.update_xaxes(tickformat="%Y", dtick="M12")
+
+    fig.update_xaxes(
+        tickformat="%Y",
+        dtick="M12",
+        title_font=dict(size=24),
+        tickfont=dict(size=18),
+    )
+
+    fig.update_yaxes(
+        title_font=dict(size=24),
+        tickfont=dict(size=20),
+        tickformat=".1f",
+        dtick=0.2,
+        rangemode="tozero",
+    )
+
     return fig
 
 

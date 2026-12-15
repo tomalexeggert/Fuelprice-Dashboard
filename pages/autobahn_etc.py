@@ -294,7 +294,7 @@ for serial dependence in repeated observations of the same station over time.
                 [
                     html.H4("Main Insights"),
                     dcc.Markdown(r"""
-The results show a **positive and statistically significant Autobahn premium for fuel prices in every year** from 2014 to 2026. The estimated coefficient rises from about **€0.04 per liter in 2014** to about **€0.29 per liter in 2026**, which suggests that fuel prices at Autobahn stations were consistently higher than at matched non-Autobahn stations and that this price gap increased substantially over time.
+The results show a **positive and statistically significant Autobahn premium for fuel prices in every year** from 2014 to 2026. The estimated coefficient rises from about **€0.04 per liter in 2014** to about **€0.31 per liter in 2025**, which suggests that fuel prices at Autobahn stations were consistently higher than at matched non-Autobahn stations and that this price gap increased substantially over time.
 
 The increase is especially visible from **2018 onward**, with another strong rise after **2022**. Since the confidence intervals remain clearly above zero in all years, the estimated premium appears to be very robust across specifications and years.
 
@@ -531,7 +531,6 @@ Because the test is based on the **residuals from the panel regression**, we can
 
 A plausible substantive interpretation (similar to the interpretation of the Autobahn premium) is that Autobahn stations may face a pricing environment with **weaker competitive pressure**, more rigid institutional structures (like the concession auctions), and potentially stronger exposure to market-wide shocks. The particularly large differences in **2022–2024** are consistent with the idea that periods of oil market disruption, such as the aftermath of the **war in Ukraine**, may have amplified this volatility gap. At the same time, these mechanisms are only possible explanations and are **not directly identified by the test itself**.
 
-The later years should also be interpreted with some care, especially in 2026, since we only have the data for about 2 full months for far in this year.
                         """, 
                         mathjax=True)
                 ],
